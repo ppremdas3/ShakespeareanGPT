@@ -56,6 +56,7 @@ def main():
     ap.add_argument("--n", type=int, default=3000, help="number of prompts to attempt")
     ap.add_argument("--out", default=str(DATA / "sft" / "synth_raw.jsonl"))
     ap.add_argument("--chunk", type=int, default=64)
+    ap.add_argument("--batch-size", type=int, default=8)
     args = ap.parse_args()
 
     pool = prompt_pool()[:args.n]
@@ -72,7 +73,7 @@ def main():
         chunk = todo[i:i + args.chunk]
         texts, tps = generate_batch(model, tok, [[{"role": "user", "content": p}] for p in chunk],
                                     system=TEACHER_SYSTEM, max_tokens=320, temp=0.8, rep_penalty=1.05,
-                                    seed=i, batch_size=32)
+                                    seed=i, batch_size=args.batch_size)
         texts = [t.removeprefix("Reply:").strip() for t in texts]
         styles = clf.predict_proba([t[:600] or "." for t in texts])[:, 1]
         with open(args.out, "a") as f:
