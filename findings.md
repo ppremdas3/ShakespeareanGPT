@@ -10,7 +10,7 @@ Can we turn Shakespeare-GPT into a deployable model that converses relevantly an
 
 ## Key Results
 
-_None yet._
+- run_001 H0b (Qwen-1.5B + system prompt): composite 0.21; style 0.33, relevance 3.83, fluency 4.76. Persona holds on chit-chat (0.41) but collapses to plain modern English on factual questions (0.12).
 
 ## Patterns and Insights
 
@@ -19,6 +19,8 @@ _None yet._
 ## Lessons and Constraints
 
 - 16GB unified memory: LoRA on ≤1.5B models in bf16 is comfortable; a 7B teacher/judge must be 4-bit.
+- Style classifier (char n-grams) partly encodes TOPIC: clearly archaic replies about modern subjects (planets, neurons) score 0.2–0.5. Treat absolute style scores as conservative; compare runs relatively and cross-check with archaic-marker rate + manual reading.
+- Running two GPU jobs at once on 16GB: 7B-4bit teacher at batch 32 OOMs; concurrent jobs slow each other ~3–5×. Run GPU jobs sequentially.
 - Corpus is Project Gutenberg complete works; plays use `SPEAKER.` lines followed by verse → easy turn mining.
 
 ## Open Questions
