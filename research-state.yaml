@@ -1,0 +1,72 @@
+project:
+  title: "Shakespeare-Chat: a deployable conversational model that speaks like Shakespeare"
+  question: "How can the poorly-performing Shakespeare-GPT be turned into a deployable model that holds relevant, coherent conversations in Shakespearean style, using only local (Apple M4, 16GB) free compute?"
+  status: active
+  started: "2026-12-15"
+  domain: "style-controlled dialogue / parameter-efficient fine-tuning"
+
+constraints:
+  compute: "Apple M4, 16GB unified memory, MLX/MPS; no cloud GPU"
+  budget: "no paid APIs (Claude API optional future upgrade)"
+
+literature:
+  key_papers: []
+  open_problems: []
+  evidence_gaps: []
+
+diagnosis_of_legacy:
+  - "custom-training.py: char-level nanoGPT, max_iters=100 (~0.01 epoch, untrained), post-norm, no LR schedule, no MPS, pickle"
+  - "custom-shakespeare-chatbot.py: pickle.load() missing file arg -> crash; text continuation, not dialogue"
+  - "transfer-learning-shakespeare-gpt.py: [PAD] added w/o resize_token_embeddings; bs=1 single lines; no chat format"
+  - "root cause: no conversational data, no instruction-following prior"
+
+hypotheses:
+  - id: H0a
+    statement: "A properly trained char-level model (legacy architecture fixed) achieves high style but near-zero relevance to modern prompts."
+    status: pending
+    priority: high
+  - id: H0b
+    statement: "A small instruct model (Qwen2.5-1.5B-Instruct) with only a Shakespeare system prompt achieves high relevance but inconsistent/shallow style."
+    status: pending
+    priority: high
+  - id: H1
+    statement: "Synthetic modern-prompt -> Shakespearean-reply data (local 7B teacher) yields higher relevance than play-mined dialogue pairs; a mix is best overall."
+    status: pending
+    priority: high
+  - id: H2
+    statement: "LoRA SFT of a 0.5-1.5B instruct model on H1 data beats the prompt-only baseline on composite by >=0.15."
+    status: pending
+    priority: high
+  - id: H3
+    statement: "LoRA continued pretraining on raw Shakespeare before SFT deepens style without hurting relevance."
+    status: pending
+    priority: medium
+  - id: H4
+    statement: "DPO on judge-ranked pairs further improves composite."
+    status: pending
+    priority: low
+
+experiments:
+  proxy_metric: "composite = style_prob * (relevance-1)/4 * (fluency-1)/4 on 100 fixed held-out modern prompts (src/eval.py)"
+  baseline_value: null
+  best_value: null
+  total_runs: 0
+  trajectory: []
+
+outer_loop:
+  cycle: 0
+  last_direction: null
+  last_reflection: ""
+
+next_actions:
+  - "finish env install; literature bootstrap"
+  - "build eval set + style classifier + judge (src/eval.py), lock protocol"
+  - "run H0a and H0b baselines"
+
+workspace:
+  findings: "findings.md"
+  log: "research-log.md"
+  literature_dir: "literature/"
+  experiments_dir: "experiments/"
+  to_human_dir: "to_human/"
+  paper_dir: "paper/"

@@ -1,0 +1,8 @@
+.venv/
+checkpoints/
+*.gguf
+*.pkl
+__pycache__/
+adapters/
+fused/
+.DS_Store
