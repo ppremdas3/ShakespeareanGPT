@@ -6,3 +6,4 @@ __pycache__/
 adapters/
 fused/
 .DS_Store
+data/sft/*.jsonl
