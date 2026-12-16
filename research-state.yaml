@@ -70,8 +70,10 @@ hypotheses:
 - id: H7
   statement: 'Deployment: fused + quantised (GGUF Q4/MLX 4-bit) H2.1b retains composite
     within 0.03 and runs >=15 tok/s on M4.'
-  status: pending
+  status: supported
   priority: high
+  result: 'Deploy fused 8-bit: composite 0.448, correctness 3.03 (both n.s. vs adapter),
+    1.5GB, 58 tok/s. 4-bit fails (style or correctness). 5-turn chat verified.'
 experiments:
   proxy_metric: composite = style_prob * (relevance-1)/4 * (fluency-1)/4 on 100 fixed
     held-out modern prompts (src/eval.py)
@@ -127,7 +129,8 @@ experiments:
     correctness: 2.97
   secondary_metric: 'correctness: reference-based judge vs Dolly gold on 67 factual
     prompts (src/score_correctness.py)'
-  best_deployable: h2_1b_q15_synth (composite 0.459, correctness 3.03 ≈ base 3.13)
+  best_deployable: 'fused/shakespeare-chat-1.5b-8bit (from h2_1b_q15_synth): composite
+    0.448, correctness 3.03, 58 tok/s'
 outer_loop:
   cycle: 1
   last_direction: broaden
@@ -135,10 +138,10 @@ outer_loop:
     not style. Broaden to data scale (H5), model size (H6), and deployment (H7); H0a
     still owed.
 next_actions:
-- resume synth to ~2000 rows (overnight, caffeinate)
-- 'build deployment path with H2.1b: fuse, quantise, chat CLI, Gradio app (H7)'
-- 'H6: 0.5B and 3B-4bit runs with H2.1b recipe'
-- H0a char-LM rerun
+- synth resuming to 2000 rows → H5 data-scale run
+- 'H6: 0.5B and 3B-4bit (QLoRA) with H2.1b recipe — note 4-bit correctness cost'
+- H0a char-LM rerun for before/after story
+- 'progress report #2'
 workspace:
   findings: findings.md
   log: research-log.md

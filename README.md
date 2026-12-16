@@ -24,7 +24,7 @@ A model trained only on plays can continue text, but it has never seen anyone as
 1. **Base model:** [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), a compact instruction-following model.
 2. **Training data:** modern questions (from Databricks Dolly and OpenAssistant) answered in Shakespearean English by a larger local "teacher" model (Qwen2.5-7B-Instruct, 4-bit). Replies are filtered by a style classifier.
 3. **Fine-tuning:** LoRA (low-rank adapters) with [MLX](https://github.com/ml-explore/mlx), using a low learning rate (3e-5) for about one epoch. Training longer makes the model memorise the replies and forget facts.
-4. **Deployment:** the adapter is merged into the base model and served by a terminal chat or a Gradio web app. Merging is lossless. Plain 4-bit quantisation is 3× faster but erases much of the Shakespearean style, because the fine-tuned change is smaller than the rounding error. Fixes are being evaluated (see below).
+4. **Deployment:** the adapter is merged into the base model and quantised to **8-bit** (1.5 GB, about 58 tokens/s on an M4), then served by a terminal chat or a Gradio web app. 8-bit keeps both the style and the facts. 4-bit is faster but loses one or the other (see below).
 
 ## Results
 
@@ -47,14 +47,18 @@ What we learned:
 - **The training replies have to actually answer the question.** Training on real dialogue from the plays makes the model sound authentic, but it replies with short in-scene lines instead of answering.
 - **Overfitting costs facts, not style.** The overfit adapter sounds just as Shakespearean but is noticeably less accurate.
 
-Deployment variants of the best model:
+Deployment variants of the best model (style and correctness compared with the unmerged adapter):
 
-| Variant | Composite | Style | Size | Speed (M4) | Memory |
-|---|---|---|---|---|---|
-| Merged, full precision (bf16) | 0.43 | 0.63 | 2.9 GB | 32 tok/s | 3.2 GB |
-| Merged, 4-bit | 0.32 | 0.49 | 0.84 GB | 101 tok/s | 1.0 GB |
+| Variant | Composite | Style | Correctness | Size | Speed (M4) | Memory |
+|---|---|---|---|---|---|---|
+| Merged, bf16 | 0.43 | 0.63 | 2.82 | 2.9 GB | 32 tok/s | 3.2 GB |
+| **Merged, 8-bit (default)** | **0.45** | **0.63** | **3.03** | **1.5 GB** | **58 tok/s** | **1.8 GB** |
+| Merged, 4-bit | 0.32 | 0.49 | 2.82 | 0.84 GB | 101 tok/s | 1.0 GB |
+| 4-bit base + adapter trained on 4-bit (QLoRA) | 0.44 | 0.64 | 2.75 | ~0.9 GB | 78 tok/s | 1.05 GB |
 
-The 4-bit version keeps relevance but loses much of the style. 8-bit, 4-bit with the adapter kept separate, and adapters trained directly on the 4-bit model (QLoRA) are being tested next.
+- **8-bit keeps both the style and the facts.** It is the default.
+- **Plain 4-bit loses the style.** An adapter trained on full-precision weights stops working once the weights it runs on are rounded to 4-bit.
+- **QLoRA gets the style back, but not the facts.** Training the adapter directly on the 4-bit model restores the style, but 4-bit rounding also costs the base model some factual knowledge, which a style adapter can't restore. Use it only if memory is tight.
 
 Full write-up: [findings.md](findings.md). Progress report with plots: [to_human/progress-001.html](to_human/progress-001.html).
 
@@ -68,17 +72,19 @@ uv pip install --python .venv/bin/python mlx mlx-lm torch transformers datasets 
     scikit-learn sentence-transformers gradio matplotlib pyyaml
 ```
 
-Build the deployable model by merging the trained adapter into the base model:
+Build the deployable model by merging the trained adapter into the base model, then quantising to 8-bit:
 
 ```bash
 .venv/bin/python -m mlx_lm fuse --model mlx-community/Qwen2.5-1.5B-Instruct-bf16 \
     --adapter-path checkpoints/h2_1b_q15_synth/adapters --save-path fused/shakespeare-chat-1.5b-bf16
+.venv/bin/python -m mlx_lm convert --hf-path fused/shakespeare-chat-1.5b-bf16 \
+    --mlx-path fused/shakespeare-chat-1.5b-8bit -q --q-bits 8
 ```
 
 Then chat:
 
 ```bash
-.venv/bin/python src/chat.py --model fused/shakespeare-chat-1.5b-bf16   # terminal (/reset, /quit)
+.venv/bin/python src/chat.py     # terminal chat, 8-bit model (/reset clears history, /quit exits)
 .venv/bin/python app.py                                                  # web UI at http://127.0.0.1:7860
 ```
 

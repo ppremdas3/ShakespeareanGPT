@@ -13,7 +13,7 @@ Three mechanisms explain the results so far:
 2. **What the training replies *do* matters more than how Shakespearean they are.** Real play dialogue teaches authentic diction but terse, scene-bound reactions (21 words, relevance 2.3, correctness 1.9) — it teaches the model to *stop answering*. Teacher-synthesised replies are a stage-Shakespeare caricature (archaic-marker rate 0.07 vs 0.005 for play-trained output) but they answer the question, so relevance and correctness are preserved.
 3. **Style is learned early and survives overfitting; factual knowledge does not.** An adapter driven to train loss 0.07 / val 3.0 matched the regularised one on style and relevance (Δ composite n.s.) but significantly lost correctness (−0.37, CI [−0.61, −0.13]); the 1-epoch adapter at lr 3e-5 preserves correctness (−0.10, n.s.). Val loss is the right early-stopping signal — for factuality, not style.
 
-4. **Post-training 4-bit quantisation selectively erases the fine-tuned style.** Fusing the adapter is lossless, but 4-bit (group 64) quantisation of the fused weights drops style −0.17 (CI [−0.23, −0.10]) with relevance unchanged: the LoRA delta is small relative to 4-bit rounding error, while the base model's capabilities are robust to it. Deployment must protect the delta (8-bit, unquantised adapter on a 4-bit base, or QLoRA training on the quantised base).
+4. **An adapter's style only works on the exact weights it was trained on, and 4-bit costs facts that a style adapter cannot restore.** Fusing is lossless and 8-bit keeps both style and correctness. Fused 4-bit loses style (−0.17). Keeping the adapter *unquantised* on a 4-bit base does **not** help (−0.16), so the loss is not rounding of the delta but a mismatch between the adapter and the perturbed base it now sits on. Training the adapter on the 4-bit base (QLoRA) restores style (n.s.) but correctness falls (−0.28, sig): quantisation removes some base knowledge, and a small style adapter cannot put it back. Deploy 8-bit (1.5GB, 58 tok/s).
 
 ## Key Results
 
@@ -26,6 +26,9 @@ Three mechanisms explain the results so far:
 | run_007 H2.3b (explor.) | same, synth + 150 plays | 0.467 | 0.69 | 3.90 | 4.78 | 2.97 |
 | H7 fused bf16 | H2.1b fused (2.9GB, 32 tok/s) | 0.428 | 0.63 | 3.89 | 4.78 | 2.82 |
 | H7 fused 4-bit | H2.1b fused + 4-bit g64 (839MB, 101 tok/s) | 0.324 | 0.49 | 3.86 | 4.69 | 2.82 |
+| **H7.1a fused 8-bit (DEPLOYED)** | 1.5GB, 58 tok/s, 1.76GB peak | **0.448** | 0.63 | — | — | **3.03** |
+| H7.1b 4-bit base + bf16 adapter | ~0.9GB, 79 tok/s | 0.336 | 0.50 | — | — | 2.85 |
+| H7.1c QLoRA on 4-bit base | ~0.9GB, 78 tok/s | 0.436 | 0.64 | — | — | 2.75 |
 
 *correctness = reference-based judge vs Dolly gold answers on 67 factual prompts (secondary metric, added after H2.1 exposed judge leniency; applied retroactively to all runs).
 Paired bootstrap (n=100): H2.1b−H0b composite +0.246 [+0.19, +0.30]; H2.1b−H2.1 +0.025 [−0.02, +0.07]; H2.3b−H2.1b +0.009 [−0.04, +0.06].
@@ -44,6 +47,8 @@ Paired bootstrap (n=100): H2.1b−H0b composite +0.246 [+0.19, +0.30]; H2.1b−H
 - 16GB: 7B-4bit teacher at batch 32 OOMs when another GPU job runs; concurrent jobs slow each other 3–5×. Run GPU jobs sequentially. Teacher throughput ≈25 tok/s (≈64 rows / 9 min).
 - Wrap long jobs in `caffeinate -i -s`; Mac sleep stalled a job ~27 min.
 - mlx_lm 0.32 training logs are a rich table (no "Val loss" string) — parse `^ +[0-9]+ ` rows.
+
+- For deployment, evaluate every quantisation choice on BOTH style and correctness: each 4-bit option failed a different axis.
 
 ## Open Questions
 

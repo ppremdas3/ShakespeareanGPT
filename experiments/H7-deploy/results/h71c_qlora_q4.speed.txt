@@ -1,0 +1,3 @@
+Prompt: 35 tokens, 261.354 tokens-per-sec
+Generation: 256 tokens, 77.629 tokens-per-sec
+Peak memory: 1.051 GB

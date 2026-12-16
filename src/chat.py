@@ -1,7 +1,7 @@
 """Multi-turn Shakespearean chat in the terminal (streams tokens).
 
 usage:
-  python src/chat.py                                   # fused bf16 model (default, after export)
+  python src/chat.py                                   # fused 8-bit model (default, after export)
   python src/chat.py --model mlx-community/Qwen2.5-1.5B-Instruct-bf16 --adapter checkpoints/h2_1b_q15_synth/adapters
   python src/chat.py --script turns.txt --transcript out.md   # non-interactive: one user turn per line
 Commands: /reset clears history, /quit exits.
@@ -14,7 +14,7 @@ from mlx_lm.sample_utils import make_logits_processors, make_sampler
 
 from common import ROOT, SYSTEM_PROMPT
 
-DEFAULT_MODEL = str(ROOT / "fused" / "shakespeare-chat-1.5b-bf16")  # 4-bit loses style (H7); revisit after H7.1
+DEFAULT_MODEL = str(ROOT / "fused" / "shakespeare-chat-1.5b-8bit")  # best quality/speed trade-off (H7.1)
 
 
 class Bard:
