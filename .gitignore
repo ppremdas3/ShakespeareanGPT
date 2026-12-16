@@ -8,3 +8,4 @@ fused/
 .DS_Store
 data/sft/*.jsonl
 logs/
+fused/
