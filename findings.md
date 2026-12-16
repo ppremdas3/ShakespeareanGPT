@@ -15,6 +15,8 @@ Three mechanisms explain the results so far:
 
 4. **An adapter's style only works on the exact weights it was trained on, and 4-bit costs facts that a style adapter cannot restore.** Fusing is lossless and 8-bit keeps both style and correctness. Fused 4-bit loses style (−0.17). Keeping the adapter *unquantised* on a 4-bit base does **not** help (−0.16), so the loss is not rounding of the delta but a mismatch between the adapter and the perturbed base it now sits on. Training the adapter on the 4-bit base (QLoRA) restores style (n.s.) but correctness falls (−0.28, sig): quantisation removes some base knowledge, and a small style adapter cannot put it back. Deploy 8-bit (1.5GB, 58 tok/s).
 
+5. **Style is cheap and size-invariant; answer quality is bought with base-model size.** Tripling the style data (511→1537) changed nothing measurable. Across 0.5B/1.5B/3B, style is flat (0.69/0.67/0.65, all n.s.), whereas relevance (3.54/3.92/4.07), fluency and correctness (2.45/3.02/3.08) rise with size — steeply from 0.5B to 1.5B, marginally from 1.5B to 3B. The persona is a thin, easily-installed layer; what the persona *says* comes from the base model.
+
 ## Key Results
 
 | run | model / data | composite | style | relevance | fluency | correctness* |
@@ -26,6 +28,9 @@ Three mechanisms explain the results so far:
 | run_007 H2.3b (explor.) | same, synth + 150 plays | 0.467 | 0.69 | 3.90 | 4.78 | 2.97 |
 | H7 fused bf16 | H2.1b fused (2.9GB, 32 tok/s) | 0.428 | 0.63 | 3.89 | 4.78 | 2.82 |
 | H7 fused 4-bit | H2.1b fused + 4-bit g64 (839MB, 101 tok/s) | 0.324 | 0.49 | 3.86 | 4.69 | 2.82 |
+| run_008 H5 | 1.5B, 1537 synth rows | 0.468 | 0.67 | 3.92 | — | 3.02 |
+| run_009 H6a | 0.5B, 1537 rows | 0.400 | 0.69 | 3.54 | — | 2.45 |
+| run_010 H6b | 3B, 1537 rows | 0.486 | 0.65 | 4.07 | — | 3.08 |
 | **H7.1a fused 8-bit (DEPLOYED)** | 1.5GB, 58 tok/s, 1.76GB peak | **0.448** | 0.63 | — | — | **3.03** |
 | H7.1b 4-bit base + bf16 adapter | ~0.9GB, 79 tok/s | 0.336 | 0.50 | — | — | 2.85 |
 | H7.1c QLoRA on 4-bit base | ~0.9GB, 78 tok/s | 0.436 | 0.64 | — | — | 2.75 |
@@ -52,11 +57,11 @@ Paired bootstrap (n=100): H2.1b−H0b composite +0.246 [+0.19, +0.30]; H2.1b−H
 
 ## Open Questions
 
-- Does more synthetic data (511 → 2–3k) raise style further, or has it saturated?
-- Does a larger base (Qwen2.5-3B, 4-bit QLoRA) recover correctness and relevance while keeping style? Does 0.5B keep enough quality for fast deployment?
-- Is the caricature style acceptable to users, or should a small share of authentic diction be mixed in (H2.3b hints +0.03 style, n.s.)?
-- H0a (legacy char model, trained properly) still to be measured for the "before" story.
+- H0a (legacy char model, trained properly) still to be measured for the before/after story.
+- Does the 3B model at 8-bit keep its relevance edge after quantisation? (optional quality tier)
+- Caricature vs authentic style: users may prefer more authentic diction; no human study done.
+- Automatic judges are a local 7B model; a human or stronger-judge spot check would strengthen conclusions.
 
 ## Optimization Trajectory
 
-0.212 (prompt-only) → 0.433 (first LoRA, overfit) → 0.459 (regularised) → 0.467 (with play mix, n.s.). Inflection = introducing LoRA SFT on teacher data; everything after is within noise on the composite, but regularisation recovers correctness (2.76 → 3.03).
+0.212 (prompt-only) → 0.433 (first LoRA, overfit) → 0.459 (regularised) → 0.467 (with play mix, n.s.) → 0.468 (3× data, n.s.) → 0.486 (3B base; relevance/fluency sig. better). Deployed: 1.5B 8-bit, 0.448. Inflection = introducing LoRA SFT on teacher data; everything after is within noise on the composite, but regularisation recovers correctness (2.76 → 3.03).

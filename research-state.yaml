@@ -60,13 +60,16 @@ hypotheses:
 - id: H5
   statement: Scaling synthetic data 511 -> ~2000 rows increases style without hurting
     correctness.
-  status: pending
+  status: refuted
   priority: high
+  result: '3x data: all metrics n.s.; style saturates by ~500 rows'
 - id: H6
   statement: A larger base (Qwen2.5-3B, 4-bit QLoRA) with the H2.1b recipe improves
     correctness/relevance at equal style; 0.5B loses relevance but is 2-3x faster.
-  status: pending
+  status: supported
   priority: high
+  result: '0.5B: rel/flu/corr sig worse, style same. 3B: rel +0.15, flu +0.08 sig;
+    corr +0.06 n.s. (pred +0.3 refuted)'
 - id: H7
   statement: 'Deployment: fused + quantised (GGUF Q4/MLX 4-bit) H2.1b retains composite
     within 0.03 and runs >=15 tok/s on M4.'
@@ -78,8 +81,8 @@ experiments:
   proxy_metric: composite = style_prob * (relevance-1)/4 * (fluency-1)/4 on 100 fixed
     held-out modern prompts (src/eval.py)
   baseline_value: 0.2125
-  best_value: 0.4673
-  total_runs: 5
+  best_value: 0.4858
+  total_runs: 8
   trajectory:
   - run_id: run_001
     hypothesis: H0b
@@ -127,21 +130,47 @@ experiments:
     relevance: 3.9
     fluency: 4.78
     correctness: 2.97
+  - run_id: run_008
+    hypothesis: H5
+    metric_value: 0.4676
+    delta: 0.2551
+    change_summary: h5_q15_synth1537
+    style: 0.6741
+    relevance: 3.92
+    fluency: 4.81
+    correctness: 3.015
+  - run_id: run_009
+    hypothesis: H6a
+    metric_value: 0.3997
+    delta: 0.1872
+    change_summary: h6a_q05_synth1537
+    style: 0.6885
+    relevance: 3.54
+    fluency: 4.52
+    correctness: 2.448
+  - run_id: run_010
+    hypothesis: H6b
+    metric_value: 0.4858
+    delta: 0.2733
+    change_summary: h6b_q3_synth1537
+    style: 0.6491
+    relevance: 4.07
+    fluency: 4.89
+    correctness: 3.075
   secondary_metric: 'correctness: reference-based judge vs Dolly gold on 67 factual
     prompts (src/score_correctness.py)'
   best_deployable: 'fused/shakespeare-chat-1.5b-8bit (from h2_1b_q15_synth): composite
     0.448, correctness 3.03, 58 tok/s'
 outer_loop:
-  cycle: 1
-  last_direction: broaden
-  last_reflection: Big lever found (LoRA on teacher data). Overfitting hurts correctness
-    not style. Broaden to data scale (H5), model size (H6), and deployment (H7); H0a
-    still owed.
+  cycle: 2
+  last_direction: approaching conclude
+  last_reflection: Style invariant to data and size; quality from base size with diminishing
+    returns. Deploy 1.5B 8-bit; 3B optional.
 next_actions:
-- synth resuming to 2000 rows → H5 data-scale run
-- 'H6: 0.5B and 3B-4bit (QLoRA) with H2.1b recipe — note 4-bit correctness cost'
-- H0a char-LM rerun for before/after story
+- H0a char-LM baseline (before/after)
 - 'progress report #2'
+- 'optional: 3B 8-bit export'
+- decide on conclusion / paper write-up with user
 workspace:
   findings: findings.md
   log: research-log.md
