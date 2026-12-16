@@ -13,9 +13,10 @@ This project started as a character-level GPT trained on Shakespeare's complete 
 - [How it works](#how-it-works)
 - [Results](#results)
 - [Quick start](#quick-start)
-- [Reproducing the pipeline](#reproducing-the-pipeline)
+- [Evaluating a model](#evaluating-a-model)
 - [Repository layout](#repository-layout)
 - [Limitations](#limitations)
+- [Acknowledgements](#acknowledgements)
 
 ## How it works
 
@@ -67,7 +68,9 @@ Full write-up: [findings.md](findings.md). Progress report with plots: [to_human
 
 ## Quick start
 
-Requirements: an Apple-silicon Mac, Python 3.11 and [uv](https://github.com/astral-sh/uv) (`brew install uv`).
+Requirements: an Apple-silicon Mac with 16 GB of memory, Python 3.11 and [uv](https://github.com/astral-sh/uv) (`brew install uv`). About 10 GB of free disk space is needed for model downloads.
+
+**1. Set up the environment**
 
 ```bash
 uv venv --python 3.11 .venv
@@ -75,40 +78,54 @@ uv pip install --python .venv/bin/python mlx mlx-lm torch transformers datasets 
     scikit-learn sentence-transformers gradio matplotlib pyyaml
 ```
 
-Build the deployable model by merging the trained adapter into the base model, then quantising to 8-bit:
+**2. Build the training data** (model weights and generated data are not stored in git, so this is a one-off step)
+
+```bash
+cd src
+../.venv/bin/python build_eval_set.py     # held-out eval prompts + training prompt pool (seconds)
+../.venv/bin/python style_classifier.py   # style classifier used for filtering and scoring (about 1 min)
+caffeinate -i -s ../.venv/bin/python data_synth.py --n 640   # teacher writes Shakespearean replies (about 1.5 h)
+../.venv/bin/python filter_synth.py       # keeps about 500 stylish, complete replies
+cd ..
+```
+
+About 500 examples are enough. More data did not improve the style (see Results). `--n 2000` takes about 5 hours.
+
+**3. Fine-tune** (about 25 minutes)
+
+```bash
+caffeinate -i -s .venv/bin/python src/train_lora.py --name bard --model mlx-community/Qwen2.5-1.5B-Instruct-bf16 \
+    --mix data/sft/synth.jsonl:1.0 --iters 60 --lr 3e-5 --rank 8 --dropout 0.1
+```
+
+Aim for about one epoch: `--iters` ≈ number of training rows ÷ 8. Training longer makes the model forget facts.
+
+**4. Merge and quantise to 8-bit** (about 1 minute)
 
 ```bash
 .venv/bin/python -m mlx_lm fuse --model mlx-community/Qwen2.5-1.5B-Instruct-bf16 \
-    --adapter-path checkpoints/h2_1b_q15_synth/adapters --save-path fused/shakespeare-chat-1.5b-bf16
+    --adapter-path checkpoints/bard/adapters --save-path fused/shakespeare-chat-1.5b-bf16
 .venv/bin/python -m mlx_lm convert --hf-path fused/shakespeare-chat-1.5b-bf16 \
     --mlx-path fused/shakespeare-chat-1.5b-8bit -q --q-bits 8
 ```
 
-Then chat:
+**5. Chat**
 
 ```bash
-.venv/bin/python src/chat.py     # terminal chat, 8-bit model (/reset clears history, /quit exits)
-.venv/bin/python app.py                                                  # web UI at http://127.0.0.1:7860
+.venv/bin/python src/chat.py   # terminal chat (/reset clears history, /quit exits)
+.venv/bin/python app.py        # web UI at http://127.0.0.1:7860
 ```
 
-Model weights and adapters are not stored in git; see the next section to train your own.
-
-## Reproducing the pipeline
+## Evaluating a model
 
 ```bash
-cd src
-python build_eval_set.py        # 100 held-out eval prompts + training prompt pool
-python style_classifier.py      # Shakespeare-vs-modern style classifier
-python data_synth.py --n 2000   # teacher writes Shakespearean replies (slow: about 25 tok/s on M4)
-python filter_synth.py          # keep stylish, complete replies
-cd ..
-python src/train_lora.py --name my_run --model mlx-community/Qwen2.5-1.5B-Instruct-bf16 \
-    --mix data/sft/synth.jsonl:1.0 --iters 60 --lr 3e-5 --rank 8 --dropout 0.1
-python src/generate.py --model mlx-community/Qwen2.5-1.5B-Instruct-bf16 \
-    --adapter checkpoints/my_run/adapters --out results/my_run.jsonl
-python src/score.py results/my_run.jsonl          # style / relevance / fluency / composite
-python src/score_correctness.py results/my_run.jsonl
+.venv/bin/python src/generate.py --model fused/shakespeare-chat-1.5b-8bit --out results/bard.jsonl
+.venv/bin/python src/score.py results/bard.jsonl               # style, relevance, fluency, composite
+.venv/bin/python src/score_correctness.py results/bard.jsonl   # factual correctness vs reference answers
+.venv/bin/python src/bootstrap.py A.scores.jsonl B.scores.jsonl composite   # compare two models
 ```
+
+Scoring loads the 7B judge model and takes about 10 minutes.
 
 Tips for a 16 GB Mac: run GPU jobs one at a time (two 7B models at once run out of memory), and wrap long jobs in `caffeinate -i -s` so the Mac doesn't sleep mid-run.
 
@@ -129,3 +146,11 @@ Tips for a 16 GB Mac: run GPU jobs one at a time (two 7B models at once run out 
 - A 1.5B model can get facts wrong, and the Shakespearean voice does not make it more accurate.
 - The style is a "stage Shakespeare" (lots of thee/thou/doth) rather than the exact diction of the plays.
 - The scores come from automatic judges (a local 7B model and a classifier) on 100 prompts. They are useful for comparing versions, not as absolute quality measures.
+
+## Acknowledgements
+
+- Original inspiration: [this tutorial](https://youtu.be/UU1WVnMk4E8?si=IvGP0UIX_nxDIogz) on building a GPT from scratch.
+- Base and teacher models: [Qwen2.5](https://huggingface.co/Qwen) (0.5B, 1.5B and 7B are Apache 2.0; the 3B model used in one experiment is under the more restrictive Qwen Research License), run with [MLX](https://github.com/ml-explore/mlx) and [mlx-lm](https://github.com/ml-explore/mlx-lm).
+- Prompts and reference answers: [databricks-dolly-15k](https://huggingface.co/datasets/databricks/databricks-dolly-15k) (CC BY-SA 3.0) and [OpenAssistant oasst1](https://huggingface.co/datasets/OpenAssistant/oasst1) (Apache 2.0).
+- Shakespeare's complete works: [Project Gutenberg](https://www.gutenberg.org/ebooks/100) (public domain).
+- Related work: Jhamtani et al., 2017, [*Shakespearizing Modern Language Using Copy-Enriched Sequence-to-Sequence Models*](https://aclanthology.org/W17-4902/).
