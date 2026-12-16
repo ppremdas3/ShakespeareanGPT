@@ -10,8 +10,18 @@ from chat import DEFAULT_MODEL, Bard  # noqa: E402
 bard = Bard(DEFAULT_MODEL)
 
 
+def text_of(content):
+    """Gradio 6 may pass message content as a string or a list of parts."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, dict):
+        return content.get("text", "")
+    return " ".join(text_of(c) for c in content)
+
+
 def respond(message, history):
-    bard.history = [{"role": m["role"], "content": m["content"]} for m in history]
+    bard.history = [{"role": m["role"], "content": text_of(m["content"])} for m in history]
+    message = text_of(message)
     reply = ""
     for chunk in bard.stream(message):
         reply += chunk
@@ -20,7 +30,6 @@ def respond(message, history):
 
 demo = gr.ChatInterface(
     respond,
-    type="messages",
     title="Shakespeare-Chat",
     description="Converse with the Bard. A 1.5B model fine-tuned to answer in Early Modern English; runs locally.",
     examples=["How do I stay motivated when working from home?", "Explain what a black hole is.",
