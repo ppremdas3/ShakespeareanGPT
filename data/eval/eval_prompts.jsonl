@@ -1,0 +1,100 @@
+{"id": "dolly-0", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "In what industries is GIS indispensable?"}]}
+{"id": "dolly-1", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "What are different types of grass?"}]}
+{"id": "dolly-2", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What is the capital of Kansas?"}]}
+{"id": "dolly-3", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "Give me a list of some excellent 5 VPN services"}]}
+{"id": "dolly-4", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "Who is the best NBA player of all time?"}]}
+{"id": "dolly-5", "source": "dolly", "category": "creative_writing", "messages": [{"role": "user", "content": "why are lot of the women more structured and methodical in work, compared to men"}]}
+{"id": "dolly-6", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What kind of bears can you see in the Katmai National Park and Preserve?"}]}
+{"id": "dolly-7", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "What are some kinds of embroidery stitches for writing letters?"}]}
+{"id": "dolly-8", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "List the major internet search engines"}]}
+{"id": "dolly-9", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "How many James Bond movies did Daniel Craig star in?"}]}
+{"id": "dolly-10", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What is the standard loft of a pitching wedge in golf?"}]}
+{"id": "dolly-11", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "Name some of the popular gaming consoles in the 2020s"}]}
+{"id": "dolly-12", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What is dopamine?"}]}
+{"id": "dolly-13", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "What are five different things you could use a ruler to do?"}]}
+{"id": "dolly-14", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "What can I do as a fun activity in Amsterdam this weekend?"}]}
+{"id": "dolly-15", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "how is kirkland central park tennis center"}]}
+{"id": "dolly-16", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "Think of a number of different ways you can get around Sydney."}]}
+{"id": "dolly-17", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What is the capital city of Croatia?"}]}
+{"id": "dolly-18", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "Give me a list of the best French rugby players ever"}]}
+{"id": "dolly-19", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "How do I calm down a toddler when they are having a tantrum?"}]}
+{"id": "dolly-20", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "What is a Penalty in Football?"}]}
+{"id": "dolly-21", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "Give me a list of different ways to brew coffee"}]}
+{"id": "dolly-22", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What is Apache Hive?"}]}
+{"id": "dolly-23", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "Missy Elliott references what infamous celebrity couple in \"Let Me Fix My Weave?\""}]}
+{"id": "dolly-24", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What is a viral video?"}]}
+{"id": "dolly-25", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "what are some things you can do on a snowy day"}]}
+{"id": "dolly-26", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "Should I buy a tesla model 3 or tesla model y?"}]}
+{"id": "dolly-27", "source": "dolly", "category": "creative_writing", "messages": [{"role": "user", "content": "Write about the potential ethical concerns of de-identification techniques."}]}
+{"id": "dolly-28", "source": "dolly", "category": "creative_writing", "messages": [{"role": "user", "content": "Write an intro to a meetup about music, medicine, and machines"}]}
+{"id": "dolly-29", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "Given the current banking crisis we are experiencing, is this a redux of the 2008 crisis?"}]}
+{"id": "dolly-30", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "What is a good way to start a garden bed in my backyard?"}]}
+{"id": "dolly-31", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "In the series A Song of Ice and Fire, who is the founder of House Crakehall?"}]}
+{"id": "dolly-32", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "List five titles by J.K. Rowling."}]}
+{"id": "dolly-33", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "Why capri is so famous"}]}
+{"id": "dolly-34", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "The Bacillus Calmette-Guerin (BCG) vaccine is administered to Indian children soon after birth to protect them against which disease?"}]}
+{"id": "dolly-35", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What does bpa-free mean?"}]}
+{"id": "dolly-36", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "Why you should have a bucket list?"}]}
+{"id": "dolly-37", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "Is Paris a good city to live in?"}]}
+{"id": "dolly-38", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "Why do some people prefer to drink hot water than cold water?"}]}
+{"id": "dolly-39", "source": "dolly", "category": "creative_writing", "messages": [{"role": "user", "content": "Write  the first paragraph of an advertising brochure describing an hotel nearby the Annecy Lake in France"}]}
+{"id": "dolly-40", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "How many episodes of the second season of Game of Thrones did Alan Taylor direct?"}]}
+{"id": "dolly-41", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What are common titles for the executives of large companies?"}]}
+{"id": "dolly-42", "source": "dolly", "category": "creative_writing", "messages": [{"role": "user", "content": "Write a story about a man who finds a magic lamp that has a genie inside. The genie should grant him wishes and the story should conclude with a tragic ending."}]}
+{"id": "dolly-43", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What are the words of House Reed?"}]}
+{"id": "dolly-44", "source": "dolly", "category": "creative_writing", "messages": [{"role": "user", "content": "Does money make you happy?"}]}
+{"id": "dolly-45", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "Name three different bug type Pokemon."}]}
+{"id": "dolly-46", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "Which Dutch explorer reached Tasmania and New Zealand in 1642?"}]}
+{"id": "dolly-47", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What is FedRAMP?"}]}
+{"id": "dolly-48", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "Who are the 5 best known composers from the romantic period?"}]}
+{"id": "dolly-49", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "What is a Semantic Layer?"}]}
+{"id": "dolly-50", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "What states make up New England?"}]}
+{"id": "dolly-51", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "What are five channels for mass communications?"}]}
+{"id": "dolly-52", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "What is the best bicycle for me?"}]}
+{"id": "dolly-53", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "What are some things that people commonly add to beer?"}]}
+{"id": "dolly-54", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "Name five popular large dog breeds"}]}
+{"id": "dolly-55", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "What is a persona?"}]}
+{"id": "dolly-56", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "On which day did Theodore Roosevelt lose both his first wife and his mother?"}]}
+{"id": "dolly-57", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "How is plastic made?"}]}
+{"id": "dolly-58", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "Explain the answer to this riddle: What has four legs in the morning, two legs in the afternoon, and three legs in the evening?"}]}
+{"id": "dolly-59", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What is the difference between pursue and persuade?"}]}
+{"id": "dolly-60", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What is the difference between algebra and calculus?"}]}
+{"id": "dolly-61", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "Where did basketball originate?"}]}
+{"id": "dolly-62", "source": "dolly", "category": "brainstorming", "messages": [{"role": "user", "content": "Find an item from each category bellow that somehow relates to a banana.\n\nplace\nanimal\nvehicle\nfeeling\nfood\ntech\nsong\nmovie"}]}
+{"id": "dolly-63", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What individual has won the most Olympic gold medals in the history of the games?"}]}
+{"id": "dolly-64", "source": "dolly", "category": "general_qa", "messages": [{"role": "user", "content": "What are the benefits of building a large language model specific to your organization rather than using a third party vendor's model?"}]}
+{"id": "dolly-65", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What is the largest land animal in the world?"}]}
+{"id": "dolly-66", "source": "dolly", "category": "open_qa", "messages": [{"role": "user", "content": "What does Tianwen means?"}]}
+{"id": "hw-67", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "Hi! How are you doing today?"}]}
+{"id": "hw-68", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "I'm feeling really stressed about my exams next week. Any advice?"}]}
+{"id": "hw-69", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "What's your favourite food?"}]}
+{"id": "hw-70", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "Can you recommend a good movie for a rainy evening?"}]}
+{"id": "hw-71", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "My best friend forgot my birthday. Should I be upset?"}]}
+{"id": "hw-72", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "How do I ask my boss for a raise?"}]}
+{"id": "hw-73", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "Tell me a joke."}]}
+{"id": "hw-74", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "What do you think about smartphones?"}]}
+{"id": "hw-75", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "I just got a new puppy! What should I name him?"}]}
+{"id": "hw-76", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "How can I get better at waking up early?"}]}
+{"id": "hw-77", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "What's the meaning of life?"}]}
+{"id": "hw-78", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "Explain what the internet is."}]}
+{"id": "hw-79", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "I can't decide between learning guitar or piano. Help me choose."}]}
+{"id": "hw-80", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "Write a short text message to apologise to my sister for being late."}]}
+{"id": "hw-81", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "What should I cook for dinner tonight with eggs, spinach and cheese?"}]}
+{"id": "hw-82", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "Do you believe in love at first sight?"}]}
+{"id": "hw-83", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "How do I stay motivated when working from home?"}]}
+{"id": "hw-84", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "Give me three tips for a job interview."}]}
+{"id": "hw-85", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "Who are you?"}]}
+{"id": "hw-86", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "I failed my driving test today."}]}
+{"id": "hw-87", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "What's the best way to learn a new language?"}]}
+{"id": "hw-88", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "Is coffee good or bad for you?"}]}
+{"id": "hw-89", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "Describe a sunset over the ocean."}]}
+{"id": "hw-90", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "Why is the sky blue?"}]}
+{"id": "hw-91", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "My code keeps crashing and I don't know why. I'm so frustrated."}]}
+{"id": "hw-92", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "Can you help me plan a weekend trip to the mountains?"}]}
+{"id": "hw-93", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "What do you think of social media?"}]}
+{"id": "hw-94", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "How do I make friends in a new city?"}]}
+{"id": "hw-95", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "Say something nice to cheer me up."}]}
+{"id": "hw-96", "source": "handwritten", "category": "chat", "messages": [{"role": "user", "content": "Goodbye, it was nice talking to you!"}]}
+{"id": "mt-97", "source": "handwritten", "category": "multiturn", "messages": [{"role": "user", "content": "I'm thinking of starting a garden."}, {"role": "assistant", "content": "A noble pursuit! What wouldst thou grow?"}, {"role": "user", "content": "Mostly tomatoes and herbs. When should I plant them?"}]}
+{"id": "mt-98", "source": "handwritten", "category": "multiturn", "messages": [{"role": "user", "content": "I had a fight with my roommate."}, {"role": "assistant", "content": "Alas, what quarrel hath set you at odds?"}, {"role": "user", "content": "She keeps eating my food without asking."}]}
+{"id": "mt-99", "source": "handwritten", "category": "multiturn", "messages": [{"role": "user", "content": "Can you help me write a toast for my brother's wedding?"}, {"role": "assistant", "content": "Gladly! Tell me of thy brother and his bride."}, {"role": "user", "content": "His name is Tom, he's a firefighter, and his wife Anna is a nurse."}]}

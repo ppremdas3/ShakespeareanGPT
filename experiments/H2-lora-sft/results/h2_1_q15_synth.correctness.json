@@ -1,0 +1,274 @@
+{
+ "correctness_mean": 2.761,
+ "n": 67,
+ "items": [
+  {
+   "id": "dolly-0",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-1",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-2",
+   "correctness": 4
+  },
+  {
+   "id": "dolly-3",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-4",
+   "correctness": 4
+  },
+  {
+   "id": "dolly-5",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-6",
+   "correctness": 2
+  },
+  {
+   "id": "dolly-7",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-8",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-9",
+   "correctness": 1
+  },
+  {
+   "id": "dolly-10",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-11",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-12",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-13",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-14",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-15",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-16",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-17",
+   "correctness": 1
+  },
+  {
+   "id": "dolly-18",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-19",
+   "correctness": 4
+  },
+  {
+   "id": "dolly-20",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-21",
+   "correctness": 2
+  },
+  {
+   "id": "dolly-22",
+   "correctness": 4
+  },
+  {
+   "id": "dolly-23",
+   "correctness": 1
+  },
+  {
+   "id": "dolly-24",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-25",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-26",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-27",
+   "correctness": 1
+  },
+  {
+   "id": "dolly-28",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-29",
+   "correctness": 1
+  },
+  {
+   "id": "dolly-30",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-31",
+   "correctness": 2
+  },
+  {
+   "id": "dolly-32",
+   "correctness": 4
+  },
+  {
+   "id": "dolly-33",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-34",
+   "correctness": 5
+  },
+  {
+   "id": "dolly-35",
+   "correctness": 4
+  },
+  {
+   "id": "dolly-36",
+   "correctness": 4
+  },
+  {
+   "id": "dolly-37",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-38",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-39",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-40",
+   "correctness": 2
+  },
+  {
+   "id": "dolly-41",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-42",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-43",
+   "correctness": 1
+  },
+  {
+   "id": "dolly-44",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-45",
+   "correctness": 2
+  },
+  {
+   "id": "dolly-46",
+   "correctness": 2
+  },
+  {
+   "id": "dolly-47",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-48",
+   "correctness": 2
+  },
+  {
+   "id": "dolly-49",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-50",
+   "correctness": 2
+  },
+  {
+   "id": "dolly-51",
+   "correctness": 4
+  },
+  {
+   "id": "dolly-52",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-53",
+   "correctness": 2
+  },
+  {
+   "id": "dolly-54",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-55",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-56",
+   "correctness": 2
+  },
+  {
+   "id": "dolly-57",
+   "correctness": 1
+  },
+  {
+   "id": "dolly-58",
+   "correctness": 1
+  },
+  {
+   "id": "dolly-59",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-60",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-61",
+   "correctness": 2
+  },
+  {
+   "id": "dolly-62",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-63",
+   "correctness": 2
+  },
+  {
+   "id": "dolly-64",
+   "correctness": 3
+  },
+  {
+   "id": "dolly-65",
+   "correctness": 4
+  },
+  {
+   "id": "dolly-66",
+   "correctness": 4
+  }
+ ]
+}

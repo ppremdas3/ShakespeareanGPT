@@ -1,0 +1,14 @@
+{
+  "composite": 0.4481,
+  "style": 0.6303,
+  "relevance": 4.02,
+  "fluency": 4.79,
+  "archaic": 0.0633,
+  "sim": 0.6008,
+  "distinct2": 0.7553,
+  "mean_words": 94.9,
+  "composite_dolly": 0.3545,
+  "composite_chat": 0.6382,
+  "judge_parse_rate": 1.0,
+  "n": 100
+}

@@ -1,0 +1,190 @@
+project:
+  title: 'Shakespeare-Chat: a deployable conversational model that speaks like Shakespeare'
+  question: How can the poorly-performing Shakespeare-GPT be turned into a deployable
+    model that holds relevant, coherent conversations in Shakespearean style, using
+    only local (Apple M4, 16GB) free compute?
+  status: active
+  started: '2026-12-15'
+  domain: style-controlled dialogue / parameter-efficient fine-tuning
+constraints:
+  compute: Apple M4, 16GB unified memory, MLX/MPS; no cloud GPU
+  budget: no paid APIs (Claude API optional future upgrade)
+literature:
+  key_papers: []
+  open_problems: []
+  evidence_gaps: []
+diagnosis_of_legacy:
+- 'custom-training.py: char-level nanoGPT, max_iters=100 (~0.01 epoch, untrained),
+  post-norm, no LR schedule, no MPS, pickle'
+- 'custom-shakespeare-chatbot.py: pickle.load() missing file arg -> crash; text continuation,
+  not dialogue'
+- 'transfer-learning-shakespeare-gpt.py: [PAD] added w/o resize_token_embeddings;
+  bs=1 single lines; no chat format'
+- 'root cause: no conversational data, no instruction-following prior'
+hypotheses:
+- id: H0a
+  statement: A properly trained char-level model (legacy architecture fixed) achieves
+    high style but near-zero relevance to modern prompts.
+  status: supported
+  priority: high
+  result: 'val 1.24 nats/char; composite 0.014: style 0.99, relevance 1.08, correctness
+    1.0 — perfect style, zero conversation'
+- id: H0b
+  statement: A small instruct model (Qwen2.5-1.5B-Instruct) with only a Shakespeare
+    system prompt achieves high relevance but inconsistent/shallow style.
+  status: supported
+  priority: high
+  result: 'composite 0.21 (pred 0.3-0.5): rel 3.83, flu 4.76, style 0.33; persona
+    collapses on factual Qs (dolly 0.12 vs chat 0.41)'
+- id: H1
+  statement: Synthetic modern-prompt -> Shakespearean-reply data (local 7B teacher)
+    yields higher relevance than play-mined dialogue pairs; a mix is best overall.
+  status: supported
+  priority: high
+  result: 'synth >> plays: plays-only rel 2.33, correctness 1.87, 21 words; mix not
+    significantly better than synth alone'
+- id: H2
+  statement: LoRA SFT of a 0.5-1.5B instruct model on H1 data beats the prompt-only
+    baseline on composite by >=0.15.
+  status: supported
+  priority: high
+  result: 'LoRA on synth: +0.25 composite [0.19,0.30] vs prompt-only. Overfitting
+    costs correctness (-0.37 sig) not style.'
+- id: H3
+  statement: LoRA continued pretraining on raw Shakespeare before SFT deepens style
+    without hurting relevance.
+  status: pending
+  priority: medium
+- id: H4
+  statement: DPO on judge-ranked pairs further improves composite.
+  status: pending
+  priority: low
+- id: H5
+  statement: Scaling synthetic data 511 -> ~2000 rows increases style without hurting
+    correctness.
+  status: refuted
+  priority: high
+  result: '3x data: all metrics n.s.; style saturates by ~500 rows'
+- id: H6
+  statement: A larger base (Qwen2.5-3B, 4-bit QLoRA) with the H2.1b recipe improves
+    correctness/relevance at equal style; 0.5B loses relevance but is 2-3x faster.
+  status: supported
+  priority: high
+  result: '0.5B: rel/flu/corr sig worse, style same. 3B: rel +0.15, flu +0.08 sig;
+    corr +0.06 n.s. (pred +0.3 refuted)'
+- id: H7
+  statement: 'Deployment: fused + quantised (GGUF Q4/MLX 4-bit) H2.1b retains composite
+    within 0.03 and runs >=15 tok/s on M4.'
+  status: supported
+  priority: high
+  result: 'Deploy fused 8-bit: composite 0.448, correctness 3.03 (both n.s. vs adapter),
+    1.5GB, 58 tok/s. 4-bit fails (style or correctness). 5-turn chat verified.'
+experiments:
+  proxy_metric: composite = style_prob * (relevance-1)/4 * (fluency-1)/4 on 100 fixed
+    held-out modern prompts (src/eval.py)
+  baseline_value: 0.2125
+  best_value: 0.4858
+  total_runs: 9
+  trajectory:
+  - run_id: run_011
+    hypothesis: H0a
+    metric_value: 0.0137
+    delta: -0.1988
+    change_summary: legacy char-LM fixed, 5000 it
+    style: 0.9885
+    relevance: 1.08
+    fluency: 3.62
+    correctness: 1.0
+  - run_id: run_001
+    hypothesis: H0b
+    metric_value: 0.2125
+    delta: 0.0
+    change_summary: Qwen2.5-1.5B-Instruct + Shakespeare system prompt, no FT
+    style: 0.3337
+    relevance: 3.83
+    fluency: 4.76
+    correctness: 3.134
+  - run_id: run_002
+    hypothesis: H2.1
+    metric_value: 0.4334
+    delta: 0.2209
+    change_summary: 'CONFIRMATORY LoRA r16 lr1e-4 200it on 511 synth rows (overfit:
+      train 0.075, val 2.16->3.0)'
+    style: 0.6421
+    relevance: 3.81
+    fluency: 4.71
+    correctness: 2.761
+  - run_id: run_005
+    hypothesis: H2.1b
+    metric_value: 0.4586
+    delta: 0.2461
+    change_summary: EXPLORATORY r8 lr3e-5 drop0.1 60it, 511 synth
+    style: 0.6568
+    relevance: 3.93
+    fluency: 4.76
+    correctness: 3.03
+  - run_id: run_006
+    hypothesis: H2.2b
+    metric_value: 0.1553
+    delta: -0.0572
+    change_summary: EXPLORATORY plays-only 510, r8 lr3e-5 60it
+    style: 0.6288
+    relevance: 2.33
+    fluency: 4.31
+    correctness: 1.866
+  - run_id: run_007
+    hypothesis: H2.3b
+    metric_value: 0.4673
+    delta: 0.2548
+    change_summary: EXPLORATORY synth+150 plays, r8 lr3e-5 80it
+    style: 0.6888
+    relevance: 3.9
+    fluency: 4.78
+    correctness: 2.97
+  - run_id: run_008
+    hypothesis: H5
+    metric_value: 0.4676
+    delta: 0.2551
+    change_summary: h5_q15_synth1537
+    style: 0.6741
+    relevance: 3.92
+    fluency: 4.81
+    correctness: 3.015
+  - run_id: run_009
+    hypothesis: H6a
+    metric_value: 0.3997
+    delta: 0.1872
+    change_summary: h6a_q05_synth1537
+    style: 0.6885
+    relevance: 3.54
+    fluency: 4.52
+    correctness: 2.448
+  - run_id: run_010
+    hypothesis: H6b
+    metric_value: 0.4858
+    delta: 0.2733
+    change_summary: h6b_q3_synth1537
+    style: 0.6491
+    relevance: 4.07
+    fluency: 4.89
+    correctness: 3.075
+  secondary_metric: 'correctness: reference-based judge vs Dolly gold on 67 factual
+    prompts (src/score_correctness.py)'
+  best_deployable: 'fused/shakespeare-chat-1.5b-8bit (from h2_1b_q15_synth): composite
+    0.448, correctness 3.03, 58 tok/s'
+outer_loop:
+  cycle: 2
+  last_direction: approaching conclude
+  last_reflection: Style invariant to data and size; quality from base size with diminishing
+    returns. Deploy 1.5B 8-bit; 3B optional.
+next_actions:
+- 'progress report #2'
+- 'optional: 3B 8-bit export'
+- decide on conclusion / paper write-up with user
+workspace:
+  findings: findings.md
+  log: research-log.md
+  literature_dir: literature/
+  experiments_dir: experiments/
+  to_human_dir: to_human/
+  paper_dir: paper/

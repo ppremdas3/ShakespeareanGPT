@@ -1,0 +1,11 @@
+.venv/
+checkpoints/
+*.gguf
+*.pkl
+__pycache__/
+adapters/
+fused/
+.DS_Store
+data/sft/*.jsonl
+logs/
+fused/
