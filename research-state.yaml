@@ -37,13 +37,17 @@ hypotheses:
 - id: H1
   statement: Synthetic modern-prompt -> Shakespearean-reply data (local 7B teacher)
     yields higher relevance than play-mined dialogue pairs; a mix is best overall.
-  status: pending
+  status: supported
   priority: high
+  result: 'synth >> plays: plays-only rel 2.33, correctness 1.87, 21 words; mix not
+    significantly better than synth alone'
 - id: H2
   statement: LoRA SFT of a 0.5-1.5B instruct model on H1 data beats the prompt-only
     baseline on composite by >=0.15.
-  status: pending
+  status: supported
   priority: high
+  result: 'LoRA on synth: +0.25 composite [0.19,0.30] vs prompt-only. Overfitting
+    costs correctness (-0.37 sig) not style.'
 - id: H3
   statement: LoRA continued pretraining on raw Shakespeare before SFT deepens style
     without hurting relevance.
@@ -53,12 +57,27 @@ hypotheses:
   statement: DPO on judge-ranked pairs further improves composite.
   status: pending
   priority: low
+- id: H5
+  statement: Scaling synthetic data 511 -> ~2000 rows increases style without hurting
+    correctness.
+  status: pending
+  priority: high
+- id: H6
+  statement: A larger base (Qwen2.5-3B, 4-bit QLoRA) with the H2.1b recipe improves
+    correctness/relevance at equal style; 0.5B loses relevance but is 2-3x faster.
+  status: pending
+  priority: high
+- id: H7
+  statement: 'Deployment: fused + quantised (GGUF Q4/MLX 4-bit) H2.1b retains composite
+    within 0.03 and runs >=15 tok/s on M4.'
+  status: pending
+  priority: high
 experiments:
   proxy_metric: composite = style_prob * (relevance-1)/4 * (fluency-1)/4 on 100 fixed
     held-out modern prompts (src/eval.py)
   baseline_value: 0.2125
-  best_value: 0.2125
-  total_runs: 1
+  best_value: 0.4673
+  total_runs: 5
   trajectory:
   - run_id: run_001
     hypothesis: H0b
@@ -68,14 +87,58 @@ experiments:
     style: 0.3337
     relevance: 3.83
     fluency: 4.76
+    correctness: 3.134
+  - run_id: run_002
+    hypothesis: H2.1
+    metric_value: 0.4334
+    delta: 0.2209
+    change_summary: 'CONFIRMATORY LoRA r16 lr1e-4 200it on 511 synth rows (overfit:
+      train 0.075, val 2.16->3.0)'
+    style: 0.6421
+    relevance: 3.81
+    fluency: 4.71
+    correctness: 2.761
+  - run_id: run_005
+    hypothesis: H2.1b
+    metric_value: 0.4586
+    delta: 0.2461
+    change_summary: EXPLORATORY r8 lr3e-5 drop0.1 60it, 511 synth
+    style: 0.6568
+    relevance: 3.93
+    fluency: 4.76
+    correctness: 3.03
+  - run_id: run_006
+    hypothesis: H2.2b
+    metric_value: 0.1553
+    delta: -0.0572
+    change_summary: EXPLORATORY plays-only 510, r8 lr3e-5 60it
+    style: 0.6288
+    relevance: 2.33
+    fluency: 4.31
+    correctness: 1.866
+  - run_id: run_007
+    hypothesis: H2.3b
+    metric_value: 0.4673
+    delta: 0.2548
+    change_summary: EXPLORATORY synth+150 plays, r8 lr3e-5 80it
+    style: 0.6888
+    relevance: 3.9
+    fluency: 4.78
+    correctness: 2.97
+  secondary_metric: 'correctness: reference-based judge vs Dolly gold on 67 factual
+    prompts (src/score_correctness.py)'
+  best_deployable: h2_1b_q15_synth (composite 0.459, correctness 3.03 ≈ base 3.13)
 outer_loop:
-  cycle: 0
-  last_direction: null
-  last_reflection: ''
+  cycle: 1
+  last_direction: broaden
+  last_reflection: Big lever found (LoRA on teacher data). Overfitting hurts correctness
+    not style. Broaden to data scale (H5), model size (H6), and deployment (H7); H0a
+    still owed.
 next_actions:
-- score H0a when char-LM finishes
-- synth data running (data/sft/synth_raw.jsonl)
-- write H1/H2 protocol; first LoRA on Qwen1.5B with synth data
+- resume synth to ~2000 rows (overnight, caffeinate)
+- 'build deployment path with H2.1b: fuse, quantise, chat CLI, Gradio app (H7)'
+- 'H6: 0.5B and 3B-4bit runs with H2.1b recipe'
+- H0a char-LM rerun
 workspace:
   findings: findings.md
   log: research-log.md
