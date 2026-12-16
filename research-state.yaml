@@ -25,8 +25,10 @@ hypotheses:
 - id: H0a
   statement: A properly trained char-level model (legacy architecture fixed) achieves
     high style but near-zero relevance to modern prompts.
-  status: pending
+  status: supported
   priority: high
+  result: 'val 1.24 nats/char; composite 0.014: style 0.99, relevance 1.08, correctness
+    1.0 — perfect style, zero conversation'
 - id: H0b
   statement: A small instruct model (Qwen2.5-1.5B-Instruct) with only a Shakespeare
     system prompt achieves high relevance but inconsistent/shallow style.
@@ -82,8 +84,17 @@ experiments:
     held-out modern prompts (src/eval.py)
   baseline_value: 0.2125
   best_value: 0.4858
-  total_runs: 8
+  total_runs: 9
   trajectory:
+  - run_id: run_011
+    hypothesis: H0a
+    metric_value: 0.0137
+    delta: -0.1988
+    change_summary: legacy char-LM fixed, 5000 it
+    style: 0.9885
+    relevance: 1.08
+    fluency: 3.62
+    correctness: 1.0
   - run_id: run_001
     hypothesis: H0b
     metric_value: 0.2125
@@ -167,7 +178,6 @@ outer_loop:
   last_reflection: Style invariant to data and size; quality from base size with diminishing
     returns. Deploy 1.5B 8-bit; 3B optional.
 next_actions:
-- H0a char-LM baseline (before/after)
 - 'progress report #2'
 - 'optional: 3B 8-bit export'
 - decide on conclusion / paper write-up with user

@@ -37,6 +37,7 @@ All models are scored on the same 100 held-out prompts (factual questions, chit-
 
 | Model | Composite | Style | Relevance | Correctness |
 |---|---|---|---|---|
+| Original char-level model (bugs fixed, trained 5,000 steps) | 0.01 | 0.99 | 1.08 | 1.00 |
 | Qwen-1.5B + Shakespeare system prompt (no fine-tuning) | 0.21 | 0.33 | 3.83 | 3.13 |
 | LoRA, trained too long (overfit) | 0.43 | 0.64 | 3.81 | 2.76 |
 | **LoRA, teacher data, 1 epoch (deployed model)** | **0.46** | **0.66** | **3.93** | **3.03** |
@@ -46,6 +47,8 @@ What we learned:
 - **Fine-tuning roughly doubles the score compared with prompting alone** (+0.25, 95% CI [+0.19, +0.30]). With only a system prompt, the model drops the persona when asked factual questions.
 - **The training replies have to actually answer the question.** Training on real dialogue from the plays makes the model sound authentic, but it replies with short in-scene lines instead of answering.
 - **Overfitting costs facts, not style.** The overfit adapter sounds just as Shakespearean but is noticeably less accurate.
+- **The original model writes perfect Shakespeare but ignores you.** Even trained properly, it emits play-script text (speaker names, stage directions) whatever you ask.
+- **Style is cheap; answer quality comes from the base model.** Tripling the training data changed nothing. Across 0.5B, 1.5B and 3B base models the style stays the same, while relevance and correctness rise with size: a big jump from 0.5B to 1.5B, then a small one to 3B. 1.5B is the best trade-off for a laptop.
 
 Deployment variants of the best model (style and correctness compared with the unmerged adapter):
 
@@ -60,7 +63,7 @@ Deployment variants of the best model (style and correctness compared with the u
 - **Plain 4-bit loses the style.** An adapter trained on full-precision weights stops working once the weights it runs on are rounded to 4-bit.
 - **QLoRA gets the style back, but not the facts.** Training the adapter directly on the 4-bit model restores the style, but 4-bit rounding also costs the base model some factual knowledge, which a style adapter can't restore. Use it only if memory is tight.
 
-Full write-up: [findings.md](findings.md). Progress report with plots: [to_human/progress-001.html](to_human/progress-001.html).
+Full write-up: [findings.md](findings.md). Progress report with plots: [to_human/progress-002.html](to_human/progress-002.html).
 
 ## Quick start
 

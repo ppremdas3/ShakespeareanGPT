@@ -21,6 +21,7 @@ Three mechanisms explain the results so far:
 
 | run | model / data | composite | style | relevance | fluency | correctness* |
 |---|---|---|---|---|---|---|
+| run_011 H0a | legacy char-LM, fixed + trained 5000 it (10.8M) | 0.014 | 0.99 | 1.08 | 3.62 | 1.00 |
 | run_001 H0b | Qwen-1.5B + system prompt | 0.212 | 0.33 | 3.83 | 4.76 | 3.13 |
 | run_002 H2.1 (confirm.) | LoRA r16 lr1e-4 200it, 511 synth (overfit) | 0.433 | 0.64 | 3.81 | 4.71 | 2.76 |
 | run_005 H2.1b (explor.) | LoRA r8 lr3e-5 60it, 511 synth | 0.459 | 0.66 | 3.93 | 4.76 | 3.03 |
@@ -57,7 +58,6 @@ Paired bootstrap (n=100): H2.1b−H0b composite +0.246 [+0.19, +0.30]; H2.1b−H
 
 ## Open Questions
 
-- H0a (legacy char model, trained properly) still to be measured for the before/after story.
 - Does the 3B model at 8-bit keep its relevance edge after quantisation? (optional quality tier)
 - Caricature vs authentic style: users may prefer more authentic diction; no human study done.
 - Automatic judges are a local 7B model; a human or stronger-judge spot check would strengthen conclusions.
