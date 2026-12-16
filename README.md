@@ -1,15 +1,122 @@
-# Shakespearean GPT Model
+# Shakespeare-Chat
 
-Welcome to the Shakespearean GPT Model project! This repository contains a GPT (Generative Pre-trained Transformer) model fine-tuned on the timeless works of William Shakespeare. The model can generate text in the eloquent and poetic style of Shakespeare, making it a valuable tool for various creative, linguistic, and educational purposes. This project was inspired from the following YouTube Channel: https://youtu.be/UU1WVnMk4E8?si=IvGP0UIX_nxDIogz
+A small, locally runnable chatbot that **answers your questions and converses in the style of William Shakespeare**. It runs entirely on an Apple-silicon Mac (developed on an M4 with 16 GB of memory), with no cloud GPU or paid API.
 
-## Table of Contents
-- [Introduction](#introduction)
-- [Getting Started](#getting-started)
-  - [Installation](#installation)
+> **You:** How do I stay motivated when working from home?
+> **Bard:** First, set thy work hours as if thou art in a forge, where thou shalt be a diligent smith, forging thy virtue and labor with a hammer of purpose. Let none intrude upon thy time, save thyself and the task at hand. Second, make thy space thy temple, clothed in silence and solitude… Fourth, take breaks as if thou art a king that must sleep, for rest is the breath of life and the fuel for thy strength.
+>
+> *(an unedited excerpt from the deployed model's reply on the eval set)*
 
-## Introduction
+This project started as a character-level GPT trained on Shakespeare's complete works, inspired by [this tutorial](https://youtu.be/UU1WVnMk4E8?si=IvGP0UIX_nxDIogz). That model could imitate Shakespearean text but could not hold a conversation. The current version takes a different approach, described below. The original code is kept in [legacy/](legacy/).
 
-The Shakespearean GPT Model is designed to recapture the language and style of the renowned playwright, William Shakespeare. This model is ideal for generating text, crafting dialogues, and composing sonnets, among many other applications. Whether you are a Shakespeare enthusiast or just looking to add a touch of classical elegance to your writing, this model is here to assist you.
+## Contents
+- [How it works](#how-it-works)
+- [Results](#results)
+- [Quick start](#quick-start)
+- [Reproducing the pipeline](#reproducing-the-pipeline)
+- [Repository layout](#repository-layout)
+- [Limitations](#limitations)
 
-This model will further be trained on all the work of William Shakespeare...
+## How it works
 
+A model trained only on plays can continue text, but it has never seen anyone ask a question and get an answer. So Shakespeare-Chat starts from a small model that already knows how to chat, and teaches it a new voice:
+
+1. **Base model:** [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), a compact instruction-following model.
+2. **Training data:** modern questions (from Databricks Dolly and OpenAssistant) answered in Shakespearean English by a larger local "teacher" model (Qwen2.5-7B-Instruct, 4-bit). Replies are filtered by a style classifier.
+3. **Fine-tuning:** LoRA (low-rank adapters) with [MLX](https://github.com/ml-explore/mlx), using a low learning rate (3e-5) for about one epoch. Training longer makes the model memorise the replies and forget facts.
+4. **Deployment:** the adapter is merged into the base model and served by a terminal chat or a Gradio web app. Merging is lossless. Plain 4-bit quantisation is 3× faster but erases much of the Shakespearean style, because the fine-tuned change is smaller than the rounding error. Fixes are being evaluated (see below).
+
+## Results
+
+All models are scored on the same 100 held-out prompts (factual questions, chit-chat, advice and multi-turn conversations):
+
+- **Style:** probability that a reply is Shakespearean, from a character n-gram classifier.
+- **Relevance and fluency:** each rated 1–5 by a local judge model.
+- **Correctness:** factual accuracy against human-written reference answers.
+- **Composite:** style × relevance × fluency, rescaled to 0–1.
+
+| Model | Composite | Style | Relevance | Correctness |
+|---|---|---|---|---|
+| Qwen-1.5B + Shakespeare system prompt (no fine-tuning) | 0.21 | 0.33 | 3.83 | 3.13 |
+| LoRA, trained too long (overfit) | 0.43 | 0.64 | 3.81 | 2.76 |
+| **LoRA, teacher data, 1 epoch (deployed model)** | **0.46** | **0.66** | **3.93** | **3.03** |
+| LoRA on real play dialogue only | 0.16 | 0.63 | 2.33 | 1.87 |
+
+What we learned:
+- **Fine-tuning roughly doubles the score compared with prompting alone** (+0.25, 95% CI [+0.19, +0.30]). With only a system prompt, the model drops the persona when asked factual questions.
+- **The training replies have to actually answer the question.** Training on real dialogue from the plays makes the model sound authentic, but it replies with short in-scene lines instead of answering.
+- **Overfitting costs facts, not style.** The overfit adapter sounds just as Shakespearean but is noticeably less accurate.
+
+Deployment variants of the best model:
+
+| Variant | Composite | Style | Size | Speed (M4) | Memory |
+|---|---|---|---|---|---|
+| Merged, full precision (bf16) | 0.43 | 0.63 | 2.9 GB | 32 tok/s | 3.2 GB |
+| Merged, 4-bit | 0.32 | 0.49 | 0.84 GB | 101 tok/s | 1.0 GB |
+
+The 4-bit version keeps relevance but loses much of the style. 8-bit, 4-bit with the adapter kept separate, and adapters trained directly on the 4-bit model (QLoRA) are being tested next.
+
+Full write-up: [findings.md](findings.md). Progress report with plots: [to_human/progress-001.html](to_human/progress-001.html).
+
+## Quick start
+
+Requirements: an Apple-silicon Mac, Python 3.11 and [uv](https://github.com/astral-sh/uv) (`brew install uv`).
+
+```bash
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python mlx mlx-lm torch transformers datasets peft \
+    scikit-learn sentence-transformers gradio matplotlib pyyaml
+```
+
+Build the deployable model by merging the trained adapter into the base model:
+
+```bash
+.venv/bin/python -m mlx_lm fuse --model mlx-community/Qwen2.5-1.5B-Instruct-bf16 \
+    --adapter-path checkpoints/h2_1b_q15_synth/adapters --save-path fused/shakespeare-chat-1.5b-bf16
+```
+
+Then chat:
+
+```bash
+.venv/bin/python src/chat.py --model fused/shakespeare-chat-1.5b-bf16   # terminal (/reset, /quit)
+.venv/bin/python app.py                                                  # web UI at http://127.0.0.1:7860
+```
+
+Model weights and adapters are not stored in git; see the next section to train your own.
+
+## Reproducing the pipeline
+
+```bash
+cd src
+python build_eval_set.py        # 100 held-out eval prompts + training prompt pool
+python style_classifier.py      # Shakespeare-vs-modern style classifier
+python data_synth.py --n 2000   # teacher writes Shakespearean replies (slow: about 25 tok/s on M4)
+python filter_synth.py          # keep stylish, complete replies
+cd ..
+python src/train_lora.py --name my_run --model mlx-community/Qwen2.5-1.5B-Instruct-bf16 \
+    --mix data/sft/synth.jsonl:1.0 --iters 60 --lr 3e-5 --rank 8 --dropout 0.1
+python src/generate.py --model mlx-community/Qwen2.5-1.5B-Instruct-bf16 \
+    --adapter checkpoints/my_run/adapters --out results/my_run.jsonl
+python src/score.py results/my_run.jsonl          # style / relevance / fluency / composite
+python src/score_correctness.py results/my_run.jsonl
+```
+
+Tips for a 16 GB Mac: run GPU jobs one at a time (two 7B models at once run out of memory), and wrap long jobs in `caffeinate -i -s` so the Mac doesn't sleep mid-run.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `src/` | Data building, training, evaluation, chat CLI |
+| `app.py` | Gradio web chat |
+| `experiments/` | One folder per hypothesis: protocol, code, results |
+| `data/` | Eval prompts, run trajectory (generated training data is not committed) |
+| `findings.md`, `research-log.md`, `research-state.yaml` | Research notes |
+| `legacy/` | Original char-level GPT and GPT-2 scripts |
+| `shakespeare_all_work.txt` | Complete works (Project Gutenberg) |
+
+## Limitations
+
+- A 1.5B model can get facts wrong, and the Shakespearean voice does not make it more accurate.
+- The style is a "stage Shakespeare" (lots of thee/thou/doth) rather than the exact diction of the plays.
+- The scores come from automatic judges (a local 7B model and a classifier) on 100 prompts. They are useful for comparing versions, not as absolute quality measures.

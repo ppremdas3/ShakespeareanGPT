@@ -13,6 +13,8 @@ Three mechanisms explain the results so far:
 2. **What the training replies *do* matters more than how Shakespearean they are.** Real play dialogue teaches authentic diction but terse, scene-bound reactions (21 words, relevance 2.3, correctness 1.9) — it teaches the model to *stop answering*. Teacher-synthesised replies are a stage-Shakespeare caricature (archaic-marker rate 0.07 vs 0.005 for play-trained output) but they answer the question, so relevance and correctness are preserved.
 3. **Style is learned early and survives overfitting; factual knowledge does not.** An adapter driven to train loss 0.07 / val 3.0 matched the regularised one on style and relevance (Δ composite n.s.) but significantly lost correctness (−0.37, CI [−0.61, −0.13]); the 1-epoch adapter at lr 3e-5 preserves correctness (−0.10, n.s.). Val loss is the right early-stopping signal — for factuality, not style.
 
+4. **Post-training 4-bit quantisation selectively erases the fine-tuned style.** Fusing the adapter is lossless, but 4-bit (group 64) quantisation of the fused weights drops style −0.17 (CI [−0.23, −0.10]) with relevance unchanged: the LoRA delta is small relative to 4-bit rounding error, while the base model's capabilities are robust to it. Deployment must protect the delta (8-bit, unquantised adapter on a 4-bit base, or QLoRA training on the quantised base).
+
 ## Key Results
 
 | run | model / data | composite | style | relevance | fluency | correctness* |
@@ -22,6 +24,8 @@ Three mechanisms explain the results so far:
 | run_005 H2.1b (explor.) | LoRA r8 lr3e-5 60it, 511 synth | 0.459 | 0.66 | 3.93 | 4.76 | 3.03 |
 | run_006 H2.2b (explor.) | same, 510 play pairs | 0.155 | 0.63 | 2.33 | 4.31 | 1.87 |
 | run_007 H2.3b (explor.) | same, synth + 150 plays | 0.467 | 0.69 | 3.90 | 4.78 | 2.97 |
+| H7 fused bf16 | H2.1b fused (2.9GB, 32 tok/s) | 0.428 | 0.63 | 3.89 | 4.78 | 2.82 |
+| H7 fused 4-bit | H2.1b fused + 4-bit g64 (839MB, 101 tok/s) | 0.324 | 0.49 | 3.86 | 4.69 | 2.82 |
 
 *correctness = reference-based judge vs Dolly gold answers on 67 factual prompts (secondary metric, added after H2.1 exposed judge leniency; applied retroactively to all runs).
 Paired bootstrap (n=100): H2.1b−H0b composite +0.246 [+0.19, +0.30]; H2.1b−H2.1 +0.025 [−0.02, +0.07]; H2.3b−H2.1b +0.009 [−0.04, +0.06].
